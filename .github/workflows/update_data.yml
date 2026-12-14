@@ -1,0 +1,35 @@
+# Runs fetch_bls.py every weekday and saves new BLS data to the repo
+name: Update BLS data
+
+on:
+  schedule:
+    - cron: "0 14 * * 1-5"  
+  workflow_dispatch:  
+
+permissions:
+  contents: write             # needed to push the updated CSV
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Get new data
+        run: python fetch_bls.py
+        env:
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+
+      - name: Save it if anything changed
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add data/
+          git diff --cached --quiet || (git commit -m "Update BLS data" && git push)

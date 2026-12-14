@@ -9,7 +9,7 @@
 START_YEAR = 2020
 BASE_MONTH = "2020-02-01"
 
-STAGE_ORDER = ["Processing","Freight", "Wholesales","REtail","Food service"]
+STAGE_ORDER = ["Processing", "Freight", "Wholesale", "Retail", "Food service"]
 
 SERIES = {
     "CES0000000001": dict(name="Total nonfarm employment", stage="Baseline",
