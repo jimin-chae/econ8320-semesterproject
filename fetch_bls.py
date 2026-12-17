@@ -16,18 +16,32 @@ URL = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
 DATA_DIR = Path(__file__).parent / "data"
 
 
+def get_key():
+    """Read the BLS key, ignoring spaces, line breaks or quotes pasted with it."""
+    key = os.environ.get("BLS_API_KEY", "").strip().strip("\"'").strip()
+    if not key:
+        raise SystemExit("BLS_API_KEY is empty. Add it under GitHub repo Settings > "
+                         "Secrets and variables > Actions.")
+    return key
+
+
 def get_data():
+    key = get_key()
     payload = {
         "seriesid": list(SERIES),
         "startyear": str(START_YEAR),
         "endyear": str(date.today().year),
-        "registrationkey": os.environ.get("BLS_API_KEY"),
+        "registrationkey": key,
     }
     response = requests.post(URL, json=payload, timeout=60)
     data = response.json()
 
     for msg in data["message"]:
         print("BLS:", msg)
+
+    if any("key" in msg.lower() and "invalid" in msg.lower() for msg in data["message"]):
+        raise SystemExit("BLS rejected the API key. Check that it is activated and not expired, "
+                         "then update the BLS_API_KEY secret in GitHub.")
 
     # preventing CSV overwritten
     if data["status"] != "REQUEST_SUCCEEDED":
